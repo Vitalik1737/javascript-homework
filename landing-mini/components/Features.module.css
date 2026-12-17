@@ -1,0 +1,25 @@
+.features { background: #e8e7dd; padding: 105px 7.2% 82px; }
+.heading { display: flex; justify-content: space-between; align-items: start; margin-bottom: 65px; }
+.heading > p { font-size: 9px; letter-spacing: .16em; color: var(--muted); padding-top: 12px; }
+.heading h2 { font-size: clamp(38px, 5vw, 64px); line-height: .98; letter-spacing: -.07em; font-weight: 500; }
+.heading h2 em { font-family: Georgia, serif; font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.card { min-height: 230px; padding: 25px 26px 26px 0; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.card + .card { border-left: 1px solid var(--line); padding-left: 27px; }
+.number { font-size: 10px; color: #85867d; }
+.card h3 { font-size: 23px; font-weight: 500; letter-spacing: -.04em; margin-bottom: 12px; }
+.card p { color: #72736a; font-size: 12px; line-height: 1.6; max-width: 235px; }
+.arrow { position: absolute; top: 22px; right: 25px; font-size: 18px; color: #879e38; }
+.note { margin-top: 33px; text-align: right; font-size: 9px; letter-spacing: .15em; color: #77786f; }
+.note span { color: #8ca52f; margin-right: 8px; font-size: 15px; }
+@media (max-width: 700px) {
+  .features { padding: 75px 6% 60px; }
+  .heading { display: block; margin-bottom: 38px; }
+  .heading > p { margin-bottom: 30px; }
+  .heading h2 { font-size: 43px; }
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 175px; padding: 22px 28px 22px 0; }
+  .card + .card { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+  .card h3 { font-size: 21px; }
+  .note { text-align: left; }
+}
