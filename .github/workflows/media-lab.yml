@@ -1,0 +1,47 @@
+name: Practical 4.2 Media Pipeline
+on:
+  push:
+    paths:
+      - 'practical-4-2/**'
+      - '.github/workflows/media-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+        working-directory: practical-4-2
+      - name: Run magic bytes tests
+        run: npm test
+        working-directory: practical-4-2
+      - name: Install browser and Python report tools
+        run: |
+          npx playwright install --with-deps chromium
+          python -m pip install python-docx
+        working-directory: practical-4-2
+      - name: Start server and capture evidence
+        working-directory: practical-4-2
+        run: |
+          mkdir -p uploads
+          npm start > /tmp/media-server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/api/images >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run capture
+      - name: Generate Word report
+        run: python practical-4-2/scripts/report.py
+      - name: Commit screenshots and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add practical-4-2/docs/
+          git diff --cached --quiet || git commit -m "Add practical 4.2 screenshots and report"
+          git push
