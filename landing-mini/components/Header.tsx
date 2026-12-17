@@ -7,7 +7,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} id="top">
       <a className={styles.logo} href="#" aria-label="NOVA — на главную">
         <span className={styles.logoMark}>✳</span> NOVA
       </a>
