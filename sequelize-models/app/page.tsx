@@ -1,13 +1,13 @@
-import { Note, Tag } from '../models/server';
+import db from '../models/server';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
+  const { sequelize, Note, Tag } = db as any;
   let notes: any[] = [];
   let categoriesCount = 0;
   let databaseReady = false;
   try {
-    const { sequelize } = await import('../models/server');
     await sequelize.authenticate();
     notes = await Note.findAll({ include: [{ model: Tag, attributes: ['name', 'color'] }], order: [['id', 'ASC']] });
     categoriesCount = await Tag.count();
