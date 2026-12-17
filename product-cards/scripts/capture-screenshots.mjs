@@ -10,7 +10,7 @@ try {
   for (const width of [375, 768, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: new URL(`products-${width}px.png`, outputDir).pathname, fullPage: true });
+    await page.screenshot({ path: new URL(`products-${width}px.png`, outputDir).pathname, fullPage: false });
     await page.close();
   }
 } finally {
