@@ -1,0 +1,20 @@
+.header {
+  height: 88px; padding: 0 7.2%; display: flex; align-items: center;
+  justify-content: space-between; border-bottom: 1px solid var(--line);
+  position: relative; z-index: 2;
+}
+.logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.08em; }
+.logoMark { font-size: 27px; color: #77931f; }
+.nav { display: flex; align-items: center; gap: 38px; font-size: 13px; }
+.nav a:not(.contact) { color: #62635b; transition: color .2s; }
+.nav a:not(.contact):hover { color: var(--ink); }
+.contact { background: var(--ink); color: white; padding: 14px 19px; border-radius: 30px; }
+.contact span { margin-left: 12px; color: var(--lime); }
+.menuButton { display: none; }
+@media (max-width: 700px) {
+  .header { height: 72px; padding: 0 6%; }
+  .menuButton { display: block; border: 1px solid var(--line); background: transparent; padding: 10px 15px; border-radius: 30px; }
+  .nav { display: none; }
+  .navOpen { position: absolute; top: 71px; left: 0; right: 0; padding: 24px 6%; background: var(--paper); display: flex; flex-direction: column; align-items: stretch; gap: 22px; border-bottom: 1px solid var(--line); }
+  .contact { text-align: center; }
+}
