@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17243a">
+  <meta name="description" content="DevPulse — технический дайджест с офлайн-доступом">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <title>DevPulse — технический дайджест</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"> <span class="brand-mark">D</span><span>DevPulse</span></a>
+    <div class="status-wrap"><span id="network-dot" class="dot"></span><span id="network-status">Проверка сети…</span></div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">ТЕХНОЛОГИИ · PWA · WEB</p>
+      <h1>Технический дайджест</h1>
+      <p>Новости и короткие советы разработчикам. Приложение продолжает работать без подключения к интернету.</p>
+      <div class="actions">
+        <button id="refresh-btn" class="button primary">Обновить данные</button>
+        <button id="install-btn" class="button secondary" hidden>Установить приложение</button>
+      </div>
+      <p id="sw-status" class="muted">Service Worker: регистрация…</p>
+    </section>
+    <section class="section-head"><div><p class="eyebrow">СЕЙЧАС В РАЗРАБОТКЕ</p><h2>Последние новости</h2></div><span id="news-time" class="timestamp">Ожидание данных</span></section>
+    <section id="news-list" class="news-grid" aria-live="polite"><p class="muted">Загрузка новостей…</p></section>
+    <section class="section-head tips-head"><div><p class="eyebrow">КОРОТКО И ПОЛЕЗНО</p><h2>Шпаргалки</h2></div><span id="tips-time" class="timestamp">Ожидание данных</span></section>
+    <section id="tips-list" class="tips-grid" aria-live="polite"><p class="muted">Загрузка советов…</p></section>
+    <footer><span>DevPulse PWA</span><span id="last-updated">Данные ещё не обновлялись</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
