@@ -1,0 +1,49 @@
+name: Landing mini checks
+
+on:
+  push:
+    paths:
+      - "landing-mini/**"
+      - ".github/workflows/landing-mini.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: landing-mini
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: landing-mini/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Check lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Start production server
+        run: |
+          npm run start > /tmp/landing.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000 > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000 > /dev/null
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capture responsive screenshots
+        run: |
+          mkdir -p screenshots
+          npx playwright screenshot --browser chromium --viewport-size "375,812" --full-page http://127.0.0.1:3000 screenshots/landing-375.png
+          npx playwright screenshot --browser chromium --viewport-size "768,1024" --full-page http://127.0.0.1:3000 screenshots/landing-768.png
+          npx playwright screenshot --browser chromium --viewport-size "1440,1000" --full-page http://127.0.0.1:3000 screenshots/landing-1440.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-mini-screenshots
+          path: landing-mini/screenshots/
+          if-no-files-found: error
