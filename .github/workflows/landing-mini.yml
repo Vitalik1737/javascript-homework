@@ -42,7 +42,7 @@ jobs:
       - name: Capture Behance reference
         run: |
           mkdir -p docs
-          npx playwright screenshot --browser chromium --viewport-size "1440,1000" --full-page "https://www.behance.net/gallery/222654045/Web-page-design-for-SARA-studio" docs/reference-behance.png
+          npx playwright screenshot --browser chromium --wait-for-timeout=8000 --viewport-size "1440,1000" --full-page "https://www.behance.net/gallery/222654045/Web-page-design-for-SARA-studio" docs/reference-behance.png
       - name: Capture responsive screenshots
         run: |
           mkdir -p screenshots
