@@ -1,0 +1,20 @@
+{
+  "name": "node-media-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safe image upload and WebP processing pipeline",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.js",
+    "capture": "node scripts/capture.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.0"
+  }
+}
