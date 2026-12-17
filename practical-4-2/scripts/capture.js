@@ -29,7 +29,7 @@ const path = require('path');
   if (badStatus !== 400) throw new Error('Fake upload did not return HTTP 400');
   await page.locator('#image').setInputFiles(imagePath);
   await page.locator('#watermark').fill('VITALIK MEDIA');
-  await page.locator('#quality').fill('82');
+  await page.locator('#quality').evaluate(el => { el.value = '82'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#uploadForm button[type=submit]').click();
   await page.waitForFunction(() => document.querySelectorAll('#gallery .item').length === 1);
   await page.screenshot({ path: path.join(docs, '02-gallery.png'), fullPage: true });
