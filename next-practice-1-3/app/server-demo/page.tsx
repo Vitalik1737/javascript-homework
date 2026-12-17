@@ -1,0 +1,1 @@
+export default async function ServerDemo(){const time=new Date().toISOString();console.log('Сообщение из Server Component выводится в терминале');return <><h1>Server Component</h1><p>Время на сервере: {time}</p><p>Компонент асинхронный и не содержит директивы use client.</p></>}
