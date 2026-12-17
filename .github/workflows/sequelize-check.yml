@@ -1,0 +1,58 @@
+name: Sequelize checkpoint 3 verification
+on:
+  push:
+    paths:
+      - 'sequelize-models/**'
+      - '.github/workflows/sequelize-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sequelize-models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Seed database
+        run: npm run seed
+      - name: Execute required Sequelize queries
+        run: npm run queries
+      - name: Production build
+        run: npm run build
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Start production server
+        run: |
+          npm run start > /tmp/next.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000 > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/next.log
+          exit 1
+      - name: Install Chromium
+        run: npx --yes playwright@1.51.0 install --with-deps chromium
+      - name: Capture screenshots
+        run: |
+          mkdir -p screenshots
+          npx --yes playwright@1.51.0 screenshot --browser chromium --viewport-size="375,812" --full-page http://localhost:3000 screenshots/notes-375.png
+          npx --yes playwright@1.51.0 screenshot --browser chromium --viewport-size="768,1024" --full-page http://localhost:3000 screenshots/notes-768.png
+          npx --yes playwright@1.51.0 screenshot --browser chromium --viewport-size="1440,1000" --full-page http://localhost:3000 screenshots/notes-1440.png
+      - name: Generate report
+        run: |
+          python -m pip install python-docx
+          python ../scripts/create_sequelize_report.py
+      - name: Commit generated evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots Отчет_Контрольная_точка_3_Sequelize.docx package-lock.json
+          git commit -m "Add Sequelize report and responsive screenshots" || echo "No generated files changed"
+          git push
