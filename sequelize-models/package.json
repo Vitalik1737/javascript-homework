@@ -8,7 +8,7 @@
     "start": "next start",
     "seed": "node scripts/seed.js",
     "queries": "node scripts/queries.js",
-    "lint": "next lint"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "next": "14.2.35",
