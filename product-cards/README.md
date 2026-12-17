@@ -1,16 +1,29 @@
 # Практическая работа: карточки товаров на Tailwind CSS
 
-## Запуск
+Проект создан на Next.js App Router и Tailwind CSS v4.
+
+## Запуск локально
+
 ```bash
 npm install
 npm run dev
 ```
+
 Откройте http://localhost:3000.
 
-## Структура
-- `data/products.ts` — тип Product и четыре товара.
-- `components/ProductCard.tsx` — переиспользуемая карточка на `next/image`.
-- `app/page.tsx` — адаптивная сетка `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`.
-- `public/images/` — четыре локальные SVG-иллюстрации керамики.
+## Проверка адаптивности и скриншоты
 
-Tailwind CSS v4 подключён через `@import 'tailwindcss';` и PostCSS.
+После установки зависимостей и запуска production-сборки выполните:
+
+```bash
+npm run screenshots
+```
+
+Скрипт сохранит скриншоты страницы в `screenshots/` для ширины 375, 768 и 1280 пикселей. GitHub Actions автоматически устанавливает зависимости, собирает приложение, запускает production-сервер и создаёт скриншоты.
+
+## Структура
+
+- `data/products.ts` — тип `Product` и массив из четырёх товаров.
+- `components/ProductCard.tsx` — переиспользуемый компонент карточки с `next/image`.
+- `app/page.tsx` — адаптивная сетка: 1 колонка на телефоне, 2 на планшете, 4 на широком экране.
+- `public/images/` — четыре локальные SVG-иллюстрации товаров.
