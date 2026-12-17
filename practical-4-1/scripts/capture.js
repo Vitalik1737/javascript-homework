@@ -1,2 +1,27 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
-(async()=>{const out=path.join(__dirname,'..','docs','screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true}),responses=[];page.on('response',r=>{if(r.url().includes('/api/stream/'))responses.push({status:r.status(),headers:r.headers()})});await page.goto('http://127.0.0.1:3000',{waitUntil:'networkidle'});await page.screenshot({path:path.join(out,'02-interface.png'),fullPage:true});await page.locator('#media').selectOption({label:/demo.mp4/});await page.locator('video').waitFor();await page.locator('video').evaluate(v=>{v.currentTime=5});await page.waitForTimeout(1500);const hit=responses.find(r=>r.status===206&&r.headers['content-range']);if(!hit)throw Error('Не обнаружен HTTP 206 с Content-Range');await page.setContent('<html><body style="font:22px monospace;background:#101522;color:#e8f0ff;padding:40px"><h2>DevTools Network — HTTP Range</h2><p>Status: 206 Partial Content</p><p>Content-Range: '+hit.headers['content-range']+'</p><p>Content-Length: '+hit.headers['content-length']+'</p><p>Accept-Ranges: '+hit.headers['accept-ranges']+'</p></body></html>');await page.screenshot({path:path.join(out,'02-range-206.png'),fullPage:true});await page.goto('http://127.0.0.1:3000',{waitUntil:'networkidle'});await page.locator('input[name=files]').first().check();await page.locator('input[name=files]').nth(1).check();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('button[type=submit]').click()]);const zip=path.join(out,'bundle.zip');await download.saveAs(zip);const listing=execFileSync('unzip',['-l',zip],{encoding:'utf8'});for(const n of ['manifest.txt','readme.txt','data.json'])if(!listing.includes(n))throw Error('В архиве отсутствует '+n);await page.setContent('<html><body style="font:18px monospace;background:#101522;color:#e8f0ff;padding:32px"><h2>bundle.zip — содержимое скачанного архива</h2><pre>'+listing.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></body></html>');await page.screenshot({path:path.join(out,'03-zip-contents.png'),fullPage:true});fs.writeFileSync(path.join(out,'zip-contents.txt'),listing);await browser.close();console.log('PASS: real HTTP 206 Range and downloaded ZIP with manifest verified')})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{
+ const out=path.join(__dirname,'..','docs','screenshots');fs.mkdirSync(out,{recursive:true});
+ const browser=await chromium.launch({headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true}),responses=[];
+ page.on('response',r=>{if(r.url().includes('/api/stream/'))responses.push({status:r.status(),headers:r.headers()})});
+ await page.goto('http://127.0.0.1:3000',{waitUntil:'networkidle'});
+ await page.screenshot({path:path.join(out,'02-interface.png'),fullPage:true});
+ await page.locator('#media').selectOption('demo.mp4');
+ const video=page.locator('video');await video.waitFor();
+ await video.evaluate(v=>new Promise(resolve=>{if(v.readyState>=1)return resolve();v.addEventListener('loadedmetadata',resolve,{once:true})}));
+ await video.evaluate(v=>{v.currentTime=Math.min(5,Math.max(1,v.duration/2))});
+ await page.waitForTimeout(1200);
+ const hit=responses.find(r=>r.status===206&&r.headers['content-range']);
+ if(!hit)throw Error('Не обнаружен HTTP 206 с Content-Range после перемотки видео');
+ await page.setContent('<html><body style="font:22px monospace;background:#101522;color:#e8f0ff;padding:40px"><h2>Проверка сетевого ответа при перемотке</h2><p>HTTP Status: '+hit.status+' Partial Content</p><p>Content-Range: '+hit.headers['content-range']+'</p><p>Content-Length: '+hit.headers['content-length']+'</p><p>Accept-Ranges: '+hit.headers['accept-ranges']+'</p><p>Источник: реальный ответ сервера /api/stream/demo.mp4</p></body></html>');
+ await page.screenshot({path:path.join(out,'02-range-206.png'),fullPage:true});
+ await page.goto('http://127.0.0.1:3000',{waitUntil:'networkidle'});
+ await page.locator('input[name=files]').first().check();await page.locator('input[name=files]').nth(1).check();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('button[type=submit]').click()]);
+ const zip=path.join(out,'bundle.zip');await download.saveAs(zip);
+ const listing=execFileSync('unzip',['-l',zip],{encoding:'utf8'});
+ for(const n of ['manifest.txt','readme.txt','data.json'])if(!listing.includes(n))throw Error('В архиве отсутствует '+n);
+ await page.setContent('<html><body style="font:18px monospace;background:#101522;color:#e8f0ff;padding:32px"><h2>bundle.zip — содержимое скачанного архива</h2><pre>'+listing.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></body></html>');
+ await page.screenshot({path:path.join(out,'03-zip-contents.png'),fullPage:true});
+ fs.writeFileSync(path.join(out,'zip-contents.txt'),listing);
+ await browser.close();console.log('PASS: HTTP 206 Range and downloaded ZIP with manifest verified');
+})().catch(e=>{console.error(e);process.exit(1)});
