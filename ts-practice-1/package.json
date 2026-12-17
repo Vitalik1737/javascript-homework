@@ -1,0 +1,8 @@
+{
+  "name": "ts-practice-1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Практическая работа №1.1 — введение в TypeScript",
+  "scripts": { "build": "tsc", "start": "node dist/index.js" },
+  "devDependencies": { "typescript": "^5.7.3" }
+}
