@@ -1,0 +1,4 @@
+import Link from 'next/link';
+const posts:Record<string,{title:string;body:string}>={'nextjs-vvedenie':{title:'Введение в Next.js',body:'Next.js — React-фреймворк, который предоставляет маршрутизацию, серверный рендеринг, оптимизацию и API-маршруты.'},'react-osnovy':{title:'Основы React',body:'React помогает создавать пользовательские интерфейсы из переиспользуемых компонентов.'}};
+export function generateStaticParams(){return [{slug:'nextjs-vvedenie'},{slug:'react-osnovy'}];}
+export default async function BlogPost({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const post=posts[slug];if(!post)return <main><h1>Статья не найдена</h1><Link href="/">На главную</Link></main>;return <main><nav><Link href="/">Главная</Link><Link href="/about">О проекте</Link></nav><article className="panel"><p>Динамический маршрут: <code>/blog/{slug}</code></p><h1>{post.title}</h1><p>{post.body}</p></article></main>;}
