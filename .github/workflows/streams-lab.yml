@@ -20,7 +20,7 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm test
-      - run: npm run benchmark
+      - run: npm run benchmark 2>&1 | tee tmp-benchmark-output.txt
       - name: Install media tools
         run: |
           sudo apt-get update
@@ -33,6 +33,7 @@ jobs:
           node server.js > tmp/server.log 2>&1 &
           for i in {1..30}; do curl -fsS http://localhost:3000/api/media && break || sleep 1; done
           node scripts/capture.js
+          python3 scripts/benchmark_screenshot.py
       - name: Generate Word report
         run: |
           python3 -m pip install python-docx
