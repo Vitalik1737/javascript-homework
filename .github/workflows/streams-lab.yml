@@ -33,7 +33,7 @@ jobs:
           node server.js > tmp/server.log 2>&1 &
           for i in {1..30}; do curl -fsS http://localhost:3000/api/media && break || sleep 1; done
           node scripts/capture.js
-          python3 scripts/benchmark_screenshot.py
+          node scripts/benchmark_screenshot.js
       - name: Generate Word report
         run: |
           python3 -m pip install python-docx
