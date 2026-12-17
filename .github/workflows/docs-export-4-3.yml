@@ -1,0 +1,53 @@
+name: Practical 4.3 PDF QR Excel
+on:
+  push:
+    paths:
+      - 'practical-4-3/**'
+      - '.github/workflows/docs-export-4-3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: practical-4-3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install system tools and Cyrillic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core poppler-utils
+          mkdir -p fonts docs/screenshots
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf fonts/regular.ttf
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf fonts/bold.ttf
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python -m pip install python-docx pillow
+      - name: Run smoke tests
+        run: npm test
+      - name: Start server and generate documents
+        run: |
+          node server.js > /tmp/docs-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/orders >/dev/null && break || sleep 1; done
+          curl -fsS http://127.0.0.1:3000/api/orders/order-001/pdf -o /tmp/order.pdf
+          curl -fsS http://127.0.0.1:3000/api/orders/export/xlsx -o /tmp/orders-report.xlsx
+          pdfinfo /tmp/order.pdf
+          pdftoppm -png -r 95 -f 1 -l 2 /tmp/order.pdf docs/screenshots/pdf-page
+          node scripts/capture.js
+          python scripts/report.py
+      - name: Commit screenshots and report
+        run: |
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add practical-4-3/fonts practical-4-3/docs
+          git diff --cached --quiet || git commit -m "Add practical 4.3 screenshots and report"
+          git push
