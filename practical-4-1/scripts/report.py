@@ -13,7 +13,7 @@ for x in ['Создан benchmark.js: генерация файла более 5
  d.add_paragraph(x,style='List Bullet')
 d.add_heading('Результаты проверки',1)
 d.add_paragraph('В папке docs/screenshots размещены реальные снимки интерфейса, HTTP Range 206 и содержимого ZIP-архива.')
-for fn,caption in [('01-interface.png','Рисунок 1 — веб-интерфейс.'),('02-range-206.png','Рисунок 2 — проверка перемотки и HTTP 206.'),('03-zip-selection.png','Рисунок 3 — форма выбора файлов для ZIP.')]:
+for fn,caption in [('01-benchmark-terminal.png','Рисунок 1 — вывод benchmark.js в терминале.'),('02-interface.png','Веб-интерфейс медиа- и файлового шлюза.'),('02-range-206.png','Рисунок 2 — проверка перемотки и HTTP 206.'),('03-zip-selection.png','Рисунок 3 — форма выбора файлов для ZIP.')]:
  p=root/'docs'/'screenshots'/fn
  if p.exists():
   d.add_paragraph(caption);d.add_picture(str(p),width=Inches(6.2))
