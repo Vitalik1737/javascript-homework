@@ -7,6 +7,9 @@ on:
       - ".github/workflows/landing-mini.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-and-screenshots:
     runs-on: ubuntu-latest
@@ -42,6 +45,14 @@ jobs:
           npx playwright screenshot --browser chromium --viewport-size "375,812" --full-page http://127.0.0.1:3000 screenshots/landing-375.png
           npx playwright screenshot --browser chromium --viewport-size "768,1024" --full-page http://127.0.0.1:3000 screenshots/landing-768.png
           npx playwright screenshot --browser chromium --viewport-size "1440,1000" --full-page http://127.0.0.1:3000 screenshots/landing-1440.png
+      - name: Save screenshots to repository
+        if: "!contains(github.event.head_commit.message, 'Add responsive screenshots')"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/*.png
+          git commit -m "Add responsive screenshots for mini landing" || exit 0
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: landing-mini-screenshots
