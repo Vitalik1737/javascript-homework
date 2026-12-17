@@ -9,7 +9,7 @@ const money = n => new Intl.NumberFormat('ru-RU', { style: 'currency', currency:
 
 async function streamOrderPdf(order, verifyUrl, res) {
   const qr = await QRCode.toBuffer(verifyUrl, { width: 110, margin: 1 });
-  const doc = new PDFDocument({ size: 'A4', margins: { top: 42, bottom: 48, left: 42, right: 42 }, bufferPages: true });
+  const doc = new PDFDocument({ size: 'A4', margin: { top: 42, bottom: 48, left: 42, right: 42 }, bufferPages: true });
   doc.registerFont('Regular', REGULAR);
   doc.registerFont('Bold', BOLD);
   doc.pipe(res);
