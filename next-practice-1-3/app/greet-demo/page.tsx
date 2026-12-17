@@ -1,0 +1,2 @@
+import GreetButton from './GreetButton';
+export default function GreetDemo(){return <><h1>Server Function</h1><p>Нажмите кнопку. Функция greet выполняется на сервере благодаря директиве use server.</p><GreetButton/></>}
