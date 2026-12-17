@@ -1,0 +1,10 @@
+const assert=require('assert');
+const orders=require('../data/orders');
+assert(orders.length>=3);
+assert(['new','paid','cancelled'].every(s=>orders.some(o=>o.status===s)));
+assert(orders.some(o=>o.items.length>=25));
+const {autoFitColumns}=require('../services/excelService');
+assert.strictEqual(typeof autoFitColumns,'function');
+const {streamOrderPdf}=require('../services/pdfService');
+assert.strictEqual(typeof streamOrderPdf,'function');
+console.log('Smoke tests passed: orders, statuses, large order and export services.');
