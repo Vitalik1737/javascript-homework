@@ -1,0 +1,54 @@
+name: Verify product cards and capture screenshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'product-cards/**'
+      - '.github/workflows/verify-product-cards.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-cards
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js application
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start production server
+        run: |
+          npm run start > /tmp/product-cards-next.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:3000 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/product-cards-next.log
+          exit 1
+      - name: Capture responsive screenshots
+        run: npm run screenshots
+      - name: Commit screenshots to repository
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add product-cards/screenshots/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Add responsive product card screenshots [skip ci]"
+            git push
+          fi
