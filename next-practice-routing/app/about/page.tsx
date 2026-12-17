@@ -1,0 +1,1 @@
+export default function About(){return <><h1>О нас</h1><p>Мы изучаем маршрутизацию и навигацию в Next.js App Router.</p><p>Эта страница создана как статический маршрут /about.</p></>}
