@@ -1,0 +1,11 @@
+const assert = require('assert');
+const { detectImageFormat } = require('../utils/magicBytes');
+assert.strictEqual(detectImageFormat(Buffer.alloc(0)), null);
+assert.strictEqual(detectImageFormat(Buffer.from('too short')), null);
+assert.strictEqual(detectImageFormat(Buffer.from([0xff,0xd8,0xff,...Array(9).fill(0)])), 'jpeg');
+assert.strictEqual(detectImageFormat(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,...Array(4).fill(0)])), 'png');
+const webp = Buffer.alloc(12); webp.write('RIFF',0); webp.write('WEBP',8);
+assert.strictEqual(detectImageFormat(webp), 'webp');
+const wav = Buffer.alloc(12); wav.write('RIFF',0); wav.write('WAVE',8);
+assert.strictEqual(detectImageFormat(wav), null);
+console.log('Magic bytes tests passed: JPEG, PNG, WebP, short buffers and RIFF/WAVE rejection.');
