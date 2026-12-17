@@ -1,0 +1,46 @@
+name: Practical 4.1 Streams Lab
+on:
+  push:
+    paths:
+      - 'practical-4-1/**'
+      - '.github/workflows/streams-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: practical-4-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test
+      - run: npm run benchmark
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg unzip
+          npx playwright install --with-deps chromium
+      - name: Generate test media and capture evidence
+        run: |
+          mkdir -p media docs/screenshots tmp
+          ffmpeg -y -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 12 -c:v libx264 -pix_fmt yuv420p -c:a aac media/demo.mp4
+          node server.js > tmp/server.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://localhost:3000/api/media && break || sleep 1; done
+          node scripts/capture.js
+      - name: Generate Word report
+        run: |
+          python3 -m pip install python-docx
+          python3 scripts/report.py
+      - name: Commit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add practical-4-1/docs/screenshots practical-4-1/docs/Отчет_Практическая_работа_4_1.docx
+          git commit -m "Add real practical 4.1 screenshots and report" || echo "No evidence changes"
+          git push
