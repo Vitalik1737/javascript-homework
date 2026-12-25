@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function NotFound(){return <main className="wrap"><h1>404 — Модуль не найден</h1><p>Такого учебного модуля не существует.</p><Link href="/">Вернуться в каталог</Link></main>}

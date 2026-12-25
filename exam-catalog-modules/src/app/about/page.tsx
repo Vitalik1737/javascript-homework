@@ -1,0 +1,1 @@
+export default function About(){return <main className="wrap"><h1>О проекте</h1><p>Каталог учебных модулей с поиском, фильтрацией, сортировкой и избранным.</p><p>Автор: Быстров Виталий Романович, группа 07-23, поток 09:00.</p><p>Технологии: Next.js, React, TypeScript, Local Storage.</p></main>}

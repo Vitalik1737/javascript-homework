@@ -1,0 +1,3 @@
+import type {Metadata} from 'next';import Link from 'next/link';import './globals.css';
+export const metadata:Metadata={title:'Каталог учебных модулей',description:'Каталог учебных модулей'};
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="ru"><body><header><Link href="/">Каталог модулей</Link><nav><Link href="/">Главная</Link><Link href="/about">О проекте</Link></nav></header>{children}<footer>Быстров Виталий Романович · группа 07-23 · поток 09:00</footer></body></html>}
